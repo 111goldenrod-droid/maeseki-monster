@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>まえせきモンスター 先生の画面</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/teacher.css">
+<link rel="stylesheet" href="/host.css">
+</head>
+<body>
+
+<!-- ログイン -->
+<section id="loginView" class="center-view" hidden>
+  <form class="panel login-box" id="loginForm">
+    <img class="brand-mon big" src="/img/meat/stage6.webp" alt="">
+    <h1 class="logo-s">まえせき<span>モンスター</span></h1>
+    <h2 id="loginTitle">先生の画面</h2>
+    <p class="hint" id="loginHint">パスワードを入力してください。</p>
+    <input type="password" name="password" id="loginPassword" required autocomplete="current-password" placeholder="パスワード">
+    <p class="error" id="loginError"></p>
+    <button class="primary" id="loginBtn">ログイン</button>
+  </form>
+</section>
+
+<!-- クラス一覧 -->
+<section id="roomsView" hidden>
+  <header class="top">
+    <div class="brand">
+      <img class="brand-mon" src="/img/meat/stage6.webp" alt="">
+      <div><h1>まえせき<span>モンスター</span><small>先生の画面</small></h1></div>
+    </div>
+    <div class="actions"><button class="small" data-logout>ログアウト</button></div>
+  </header>
+  <main>
+    <div class="panel">
+      <h2>📚 クラス</h2>
+      <div class="room-list" id="roomList"></div>
+      <form class="form-row" id="newRoomForm" style="margin-top:14px">
+        <label style="flex:1">新しいクラスの名前<input name="name" maxlength="40" placeholder="例：火曜3限 経済学入門" required></label>
+        <button class="primary">＋ クラスを作る</button>
+      </form>
+    </div>
+  </main>
+</section>
+
+<!-- クラス -->
+<section id="roomView" hidden>
+  <header class="top">
+    <div class="brand">
+      <img class="brand-mon" src="/img/meat/stage6.webp" alt="">
+      <div>
+        <h1>まえせき<span>モンスター</span><small>先生の画面</small></h1>
+        <button class="linkish" id="backToRooms">‹ <span id="roomName"></span></button>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="sessionBtn" class="primary">▶ 授業をはじめる</button>
+      <button id="openScanner">📷 カードを読む</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="class" class="active">教室</button>
+    <button data-tab="roster">名簿</button>
+    <button data-tab="cards">QRカード</button>
+    <button data-tab="seats">席のQR</button>
+    <button data-tab="settings">設定</button>
+  </nav>
+
+  <main>
+    <div id="hostWarning" class="notice" hidden></div>
+
+    <!-- 教室 -->
+    <section class="view active" data-view="class">
+      <div class="panel live-panel">
+        <div class="live-head">
+          <h2>🏫 教室ライブ</h2>
+          <span class="live-badge" id="liveBadge">生徒のスマホと同期中</span>
+          <span class="live-time" id="liveTime"></span>
+          <span class="spacer"></span>
+          <span class="hint" id="sessionInfo"></span>
+        </div>
+        <div class="live-body">
+          <div class="classroom">
+            <div class="blackboard" id="blackboard">黒板</div>
+            <div id="classroom"></div>
+          </div>
+          <div class="side">
+            <div>
+              <h2 class="side-h">🕒 まだ座っていない <span id="absentCount" class="hint"></span></h2>
+              <div class="absent-list" id="absentList"></div>
+            </div>
+            <div>
+              <h2 class="side-h">同期ログ</h2>
+              <ul class="sync-log" id="syncLog"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="label">👥 生徒</div><div class="value" id="statStudents">0</div></div>
+        <div class="stat"><div class="label">📱 カードでログイン済み</div><div class="value" id="statJoined">0</div></div>
+        <div class="stat"><div class="label">🪑 着席（この授業）</div><div class="value" id="statSeated">-</div></div>
+        <div class="stat"><div class="label">🏆 最高レベル</div><div class="value" id="statTop">-</div></div>
+      </div>
+
+      <div class="panel open-panel">
+        <div class="open-qr" id="openQr"></div>
+        <div>
+          <h2>📱 生徒の画面を開く</h2>
+          <p class="hint" style="margin:0 0 6px">スマホのカメラでこのQRを読むか、URLを開くと生徒の入口が出ます。自分の画面に入るには、名簿の「URL」か、QRカードを使います。</p>
+          <div class="url-line"><code id="openUrl"></code><button class="small" id="copyOpenUrl">コピー</button><a id="openUrlLink" target="_blank" rel="noopener"><button class="small" type="button">開く</button></a></div>
+          <p class="hint" id="openUrlNote" style="margin:6px 0 0"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🎁 先生からのチェスト</h2>
+        <div class="quick">
+          <div class="who">
+            <span class="mon-wrap" id="selectedMon"></span>
+            <div class="who-text">
+              <div class="selected-name" id="selectedName">机をタップして生徒を選ぶ</div>
+              <select id="studentSelect" aria-label="生徒を選ぶ"></select>
+            </div>
+          </div>
+          <div>
+            <div class="buttons" id="giftButtons"></div>
+            <p class="hint" style="margin:8px 0 0">チェストは生徒のスマホのインBOXに届きます。マイナスはありません。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🏆 ランキング</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>名前</th><th>モンスター</th><th>Lv</th><th>この授業</th></tr></thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 名簿 -->
+    <section class="view" data-view="roster">
+      <div class="panel">
+        <h2>📋 名簿</h2>
+        <p class="hint">生徒はカードのQRコードを読むだけでログインします（メールは使いません）。カードをなくしたら「再発行」すると、古いカードとそのカードで入っていたスマホは使えなくなります。</p>
+        <div class="table-wrap">
+          <table class="roster">
+            <thead><tr><th>番号</th><th>名前</th><th>モンスター</th><th>Lv</th><th>ログイン</th><th>生徒の画面のURL</th><th></th></tr></thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>＋ 生徒を追加</h2>
+        <p class="hint">1行に1人ずつ。ニックネームでもOK（16文字まで）。番号は自動でつきます。</p>
+        <form id="addForm">
+          <textarea name="names" rows="5" placeholder="さくら&#10;ゆうと&#10;みお"></textarea>
+          <div class="form-row" style="margin-top:10px"><button class="primary">名簿に追加</button><span class="hint" id="addResult"></span></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- QRカード -->
+    <section class="view" data-view="cards">
+      <div class="panel no-print">
+        <h2>🪪 QRカード（ログイン用）</h2>
+        <p class="hint" style="margin:0 0 .6rem">
+          用紙 <b>B5</b>・倍率 <b>100%（実際のサイズ）</b>・余白 <b>なし</b> で印刷し、点線で切ります。1枚 <b>91×64mm</b>、B5 1枚に8人分。
+          生徒はこのQRコードをスマホのカメラで読むと、自分のモンスターで遊べます。
+          <b>試作版では、カードがなくても席のQRを読んで名前を入れれば入れます</b>（カードは、なりすましを防ぎたいとき用）。
+        </p>
+        <div class="form-row">
+          <label>印刷する人<select id="cardWho"><option value="all">全員</option></select></label>
+          <button class="primary" id="printCards">🖨 印刷する</button>
+          <span id="cardSummary" class="hint"></span>
+        </div>
+      </div>
+      <div class="sheets" id="sheets"></div>
+    </section>
+
+    <!-- 席のQR -->
+    <section class="view" data-view="seats">
+      <div class="panel no-print">
+        <h2>🪑 席のQRコード（列ごと）</h2>
+        <p class="hint" style="margin:0 0 .6rem">各列の机に貼ります。はじめての生徒は、このQRを読んだあと自分の名前を入れて入ります（名簿にない名前は自動で名簿に足されます。名簿の名前と同じならその人として入ります）。スマホが覚えるので、次からは読むだけです。生徒が授業中にこのQRを読むと、その列のチェストが届き、先生の画面の机にモンスターが座ります。授業は、その日はじめて生徒がこのQRを読んだときに<b>自動ではじまります</b>（先生が「▶ 授業をはじめる」を押してもOK）。2時間で自動で終わり、1人1授業1回です。自動ではじまるのは1日1回までなので、授業のあとに家で読んでもチェストはもらえません。印刷は <b>B5を6分割</b>（1枚＝1列ぶん。同じQRが6つ並ぶので、切って各列の机6つに貼る）。5列なので5枚です。印刷の設定で「用紙：B5」「倍率：100%（実際のサイズ）」にしてください。</p>
+        <div class="form-row">
+          <button class="primary" id="printSeats">🖨 印刷する</button>
+          <button id="regenSeats">↻ QRを作り直す（古い席QRは使えなくなる）</button>
+        </div>
+      </div>
+      <div class="seat-qrs" id="seatQrs"></div>
+      <div class="seat-sheets" id="seatSheets"></div>
+    </section>
+
+    <!-- 設定 -->
+    <section class="view" data-view="settings">
+      <div class="panel">
+        <h2>🔑 授業のキーワード</h2>
+        <p class="hint">授業中に言ったキーワードを生徒が入れると、小さなチェストがもらえます（授業中だけ）。</p>
+        <form class="form-row" id="keywordForm">
+          <label style="flex:1">キーワード<input name="keyword" maxlength="40" placeholder="例：ケインズ"></label>
+          <button>保存</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>⏱ 授業の受付時間</h2>
+        <form class="form-row" id="minutesForm">
+          <label>授業がはじまってから自動で終わるまで（分。先生が「授業をはじめる」を押したとき）<input name="minutes" type="number" min="10" max="300" value="120"></label>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>🏷 クラスの名前</h2>
+        <form class="form-row" id="renameForm">
+          <label style="flex:1">名前<input name="name" maxlength="40"></label>
+          <button>保存</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>ログアウト</h2>
+        <button data-logout>先生の画面からログアウト</button>
+      </div>
+    </section>
+  </main>
+</section>
+
+<!-- カードを読む -->
+<div class="modal" id="scannerModal" role="dialog" aria-modal="true" aria-label="カードを読む">
+  <div class="box">
+    <h2 style="margin:0 0 4px">📷 カードを読む</h2>
+    <p class="hint" style="margin:0 0 8px">スマホを忘れた子のカードを読むと、先生が代わりに着席させられます。</p>
+    <video id="video" playsinline muted></video>
+    <p class="status" id="scanStatus"></p>
+    <div id="rowPick" class="row-pick" hidden></div>
+    <div class="form-row" style="margin-top:10px;justify-content:flex-end"><button id="closeScanner">閉じる</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/rules.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/vendor/jsQR.js"></script>
+<script src="/scanner.js"></script>
+<script src="/host.js"></script>
+</body>
+</html>

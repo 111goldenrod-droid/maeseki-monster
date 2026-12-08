@@ -1,0 +1,16 @@
+/* デモ版だけの部品（上の帯・生徒のスマホ） */
+.demo-bar { position: sticky; top: 0; z-index: 15; background: #3a1a1f; color: #fff; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; font-weight: 700; }
+.demo-bar b { color: #ffd24a; }
+.demo-bar .sp { flex: 1; }
+.demo-bar button { min-height: 34px; font-size: 13px; padding: 0 14px; box-shadow: none; }
+.demo-phone { position: fixed; right: 18px; bottom: 18px; z-index: 18; width: 330px; display: flex; flex-direction: column; gap: 8px; }
+.demo-phone .frame { background: #2a1418; border-radius: 34px; padding: 10px; box-shadow: 0 16px 40px rgba(42,20,24,.35); }
+.demo-phone iframe { display: block; width: 100%; height: min(640px, calc(100vh - 190px)); border: 0; border-radius: 26px; background: #fff3e6; }
+.demo-phone .tools { background: var(--card); border-radius: 16px; padding: 10px; box-shadow: 0 4px 0 var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; }
+.demo-phone .tools .rowbtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.demo-phone .tools button { min-height: 34px; font-size: 12px; padding: 0 6px; box-shadow: 0 3px 0 var(--line); }
+.demo-phone .head { display: flex; justify-content: space-between; align-items: center; }
+@media (max-width: 760px) {
+  .demo-phone { left: 8px; right: 8px; width: auto; bottom: 8px; }
+  .demo-phone iframe { height: calc(100vh - 230px); }
+}

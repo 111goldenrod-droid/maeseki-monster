@@ -1,0 +1,19 @@
+{
+  "name": "monster-desk-game",
+  "version": "1.1.0",
+  "private": true,
+  "description": "席を前に座るほどモンスターが育つ、授業用の育成ゲーム（生徒はQRカードでログイン）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "share": "node server.js --share",
+    "test": "node --test test/*.test.js",
+    "build:demo": "node tools/build_demo.js",
+    "build:play": "node tools/build_play.js https://claude.ai/artifact/MRwZEUafipf4w4kasAyN7v",
+    "build:pages": "node tools/build_play.js auto docs/index.html && node tools/build_demo.js docs/demo.html"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

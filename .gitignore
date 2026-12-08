@@ -1,0 +1,30 @@
+# ---- 動かすときにできるもの
+node_modules/
+dist/
+
+# ---- 公開してはいけないもの（このリポジトリは公開用。ここに書いたものは絶対に入れない）
+# 生徒の名前・記録（サーバー版の保存データ）
+data/
+*.db
+db.json
+# パスワード・鍵・設定（先生用パスワード HOST_PASSWORD などは環境変数で渡す）
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+# 依頼のやりとり・社内メモ・企画書（非公開のリポジトリでだけ管理する）
+docs/案件ノート.md
+docs/企画書.md
+docs/superpowers/
+docs/notes/
+# 印刷用PDF・受けとった資料・まとめたファイル（クラスや個人の情報が入りやすい）
+*.pdf
+*.zip
+モンスター育成ゲーム.md
+uploads/
+# 作業用の古い絵
+tools/src_stage*.webp
+# OSのごみ
+.DS_Store
+Thumbs.db

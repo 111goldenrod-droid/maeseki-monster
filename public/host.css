@@ -1,0 +1,123 @@
+/* 先生の画面（サーバー版）だけで使う見た目。共通の見た目は teacher.css */
+
+.center-view { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-box { width: min(380px, 100%); display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.login-box h2 { margin: 0; }
+.login-box input { width: 100%; }
+.brand-mon.big { width: 120px; height: 120px; margin: 0 auto; }
+.logo-s { margin: 0; font-size: 24px; font-weight: 800; }
+.logo-s span { color: var(--lava); -webkit-text-stroke: .5px var(--lava-dark); }
+.error { color: var(--danger); font-weight: 800; min-height: 1.2em; margin: 0; font-size: 14px; }
+.linkish { min-height: 0; padding: 2px 0; border: 0; box-shadow: none; background: none; font-size: 14px; color: var(--ink-soft); font-weight: 800; }
+.linkish:active { transform: none; box-shadow: none; }
+header.top .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#sessionBtn.running { background: #fff; color: var(--lava-dark); border: 2px solid #f6c3b1; box-shadow: 0 4px 0 #f6c3b1; }
+
+/* ---- クラス一覧 */
+.room-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.room-card { display: block; text-align: left; height: auto; padding: 14px 16px; border-radius: 16px; }
+.room-card b { display: block; font-size: 17px; }
+.room-card small { display: block; color: var(--ink-soft); font-weight: 700; }
+.room-card .on { color: #1f7a33; }
+
+/* ---- 教室 */
+.side-h { font-size: 15px; margin: 0 0 6px; }
+.absent-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow: auto; }
+.absent-list .pill { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #fff; border: 2px dashed var(--line); color: var(--ink-soft); cursor: pointer; min-height: 0; box-shadow: none; }
+.absent-list .pill.nophone { border-style: solid; background: #f6ece2; }
+.absent-list .pill.is-selected { background: var(--ink); color: #fff; border-color: var(--ink); }
+.absent-list .done { font-size: 13px; color: #1f7a33; font-weight: 800; }
+.blackboard small { display: block; letter-spacing: .05em; font-size: 12px; opacity: .85; margin-top: 2px; }
+.live-badge.off { color: var(--danger); background: #fde8e8; }
+.live-badge.off::before { background: var(--danger); box-shadow: none; animation: none; }
+.desk.gifted .chip { background: #8b5cf6; color: #fff; animation: rise 1.8s ease forwards; }
+.desk.gifted .mon-wrap { animation: pop .5s ease; }
+.buttons button .sub { display: block; font-size: 11px; font-weight: 700; opacity: .85; }
+.buttons button { flex-direction: column; gap: 0; line-height: 1.2; }
+
+/* ---- 名簿 */
+.roster td.actions { white-space: nowrap; text-align: right; }
+.roster td.actions button + button { margin-left: 6px; }
+.badge-ok { color: #1f7a33; font-weight: 800; font-size: 12px; }
+.badge-no { color: var(--ink-soft); font-weight: 800; font-size: 12px; }
+
+/* ---- カードを読む */
+.row-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.row-pick p { grid-column: 1 / -1; margin: 0; font-weight: 800; }
+
+/* ---- QRカード（B5に8枚・1枚 91×64.25mm） */
+.sheets { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding-bottom: 3rem; overflow-x: auto; }
+.sheet {
+  page: b5;
+  flex: none; width: 182mm; height: 257mm; background: #fff;
+  display: grid; grid-template-columns: repeat(2, 91mm); grid-template-rows: repeat(4, 64.25mm);
+  box-shadow: 0 4px 0 var(--line); overflow: hidden;
+}
+.card {
+  position: relative; width: 91mm; height: 64.25mm;
+  outline: 0.2mm dashed #b8bec8; outline-offset: -0.1mm;
+  padding: 5mm 5mm 4mm; display: grid; grid-template-columns: 36mm 1fr; gap: 4mm;
+  color: #3a1a1f; overflow: hidden;
+}
+.card .stripe { position: absolute; left: 5mm; right: 5mm; top: 2.4mm; height: 1.4mm; border-radius: 1mm; background: linear-gradient(90deg, #ff4b1f 50%, #3f86e0 50%); }
+.card .qr { width: 36mm; height: 36mm; align-self: center; }
+.card .qr svg { width: 100%; height: 100%; display: block; }
+.card .info { display: flex; flex-direction: column; min-width: 0; padding-top: 1mm; }
+.card .cls { font-size: 2.6mm; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .no { font-size: 4mm; font-weight: 800; color: #c22f0c; margin-top: 0.5mm; }
+.card .name { font-weight: 800; line-height: 1.15; margin-top: 0.5mm; word-break: break-all; }
+.card .how { margin: auto 0 3mm; font-size: 3mm; font-weight: 800; line-height: 1.4; color: #7d5a5e; }
+.card .foot { position: absolute; left: 5mm; bottom: 2.6mm; font-size: 2.2mm; color: #94a3b8; }
+
+/* ---- 席のQR */
+.seat-qrs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.seat-page { page: a4; background: #fff; border-radius: 16px; box-shadow: 0 4px 0 var(--line); padding: 14px; text-align: center; }
+.seat-page.front { outline: 3px solid var(--gold); }
+.seat-page h3 { margin: 0; font-size: 22px; }
+.seat-page .qr svg { width: 100%; height: auto; display: block; }
+.seat-page p { margin: 4px 0 0; font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+@media (max-width: 760px) { .seat-qrs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 印刷用：B5（182×257mm）を 2×3 に分割 → 91×85.6mm。1枚＝1列ぶん */
+.seat-sheets { display: none; }
+.seat-sheet { page: b5; width: 182mm; height: 257mm; display: grid; grid-template-columns: repeat(2, 91mm); grid-template-rows: repeat(3, 85.66mm);
+  background: #fff; break-after: page; overflow: hidden; }
+.seat-sheet:last-child { break-after: auto; }
+.seat-cell { position: relative; box-sizing: border-box; border: 0.2mm dashed #c9b6a8; padding: 4mm 5mm 3mm; display: flex; flex-direction: column; align-items: center; text-align: center; color: #3a1a1f; font-family: inherit; }
+.seat-cell::before { content: ''; position: absolute; left: 5mm; right: 5mm; top: 2mm; height: 1.2mm; border-radius: 1mm; background: linear-gradient(90deg, #ff4b1f 50%, #3f86e0 50%); }
+.seat-cell .row { font-size: 7mm; font-weight: 900; line-height: 1.1; margin-top: 1.2mm; }
+.seat-cell.front .row { color: #c22f0c; }
+.seat-cell .row small { font-size: 3.6mm; }
+.seat-cell .qr { width: 50mm; height: 50mm; margin: 1.5mm 0 1mm; }
+.seat-cell .qr svg { width: 100%; height: 100%; display: block; }
+.seat-cell .cls { font-size: 2.7mm; font-weight: 800; color: #7d5a5e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.seat-cell .odds { font-size: 2.6mm; font-weight: 800; color: #c22f0c; margin-top: 0.6mm; }
+.seat-cell .how { font-size: 2.5mm; font-weight: 700; color: #7d5a5e; margin-top: 0.6mm; }
+
+/* ---- 印刷 */
+@page b5 { size: 182mm 257mm; margin: 0; }
+@page a4 { size: A4; margin: 15mm; }
+@media print {
+  body { background: #fff; }
+  header.top, nav.tabs, .no-print, .notice, .toast, .modal { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .view { display: none !important; }
+  body.print-cards .view[data-view="cards"], body.print-seats .view[data-view="seats"] { display: block !important; }
+  .sheets { display: block; padding: 0; overflow: visible; }
+  .sheet { box-shadow: none; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+  .seat-qrs { display: none; }
+  .seat-sheets { display: block; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---- 生徒の画面を開く */
+.open-panel { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; }
+.open-qr svg { width: 132px; height: 132px; display: block; border-radius: 10px; border: 2px solid var(--line); }
+.url-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.url-line code { font-size: 15px; font-weight: 800; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; word-break: break-all; }
+.roster td.urls { white-space: nowrap; }
+.roster td.urls a, .roster td.urls button { margin-right: 4px; }
+@media (max-width: 760px) { .open-panel { grid-template-columns: 1fr; } }
+
+/* パスワードなしのときは、ログアウトのボタンを出さない */
+body.host-open [data-logout] { display: none !important; }

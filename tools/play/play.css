@@ -1,0 +1,6 @@
+/* スマホだけで遊べる版：先生の画面を重ねて開く */
+.host-layer { position: fixed; inset: 0; z-index: 1000; background: #fbf4ec; display: flex; flex-direction: column; }
+.host-layer[hidden] { display: none; }
+.host-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #3a1a1f; color: #fff; font-size: 14px; }
+.host-bar button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; background: #fff; color: #3a1a1f; min-height: 40px; }
+.host-layer iframe { flex: 1; width: 100%; border: 0; }

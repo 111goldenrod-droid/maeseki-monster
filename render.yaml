@@ -1,0 +1,22 @@
+# Render（https://render.com）でずっと同じアドレスで動かす設定。
+# Render の画面で「New → Blueprint」からこのリポジトリを選ぶと、この内容で作られます。
+# データ（db.json）は消えないディスクに保存します（ディスクは有料プランが必要）。
+services:
+  - type: web
+    name: maeseki-monster
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/config
+    autoDeploy: true
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: HOST_PASSWORD
+        sync: false   # 先生用パスワード。作るときに Render の画面で入力する
+    disk:
+      name: monster-data
+      mountPath: /var/data
+      sizeGB: 1

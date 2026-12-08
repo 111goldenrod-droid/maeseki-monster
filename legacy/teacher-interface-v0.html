@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DragonClass Teacher Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{
+    background:#f1f5f9;
+}
+
+.dragon-card:hover{
+    transform:translateY(-5px);
+    transition:.2s;
+}
+
+.seat{
+    transition:.2s;
+}
+
+.seat:hover{
+    transform:scale(1.05);
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="bg-purple-700 text-white p-6 shadow-lg">
+    <h1 class="text-4xl font-bold">🐉 DragonClass Teacher Dashboard</h1>
+    <p>Reward engagement and bring students closer to the front.</p>
+</header>
+
+<!-- STATS -->
+<div class="grid md:grid-cols-4 gap-4 p-6">
+
+    <div class="bg-white rounded-xl shadow p-4">
+        <h2 class="font-bold text-xl">👥 Students</h2>
+        <p id="studentCount" class="text-3xl mt-2">0</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-4">
+        <h2 class="font-bold text-xl">🏆 Highest EXP</h2>
+        <p id="highestExp" class="text-3xl mt-2">0</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-4">
+        <h2 class="font-bold text-xl">✅ Attendance</h2>
+        <p id="attendanceAverage" class="text-3xl mt-2">0%</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-4">
+        <h2 class="font-bold text-xl">🐉 Dragons</h2>
+        <p id="dragonCount" class="text-3xl mt-2">0</p>
+    </div>
+
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="px-6 pb-6">
+
+    <div class="bg-white p-5 rounded-xl shadow">
+
+        <h2 class="text-2xl font-bold mb-4">
+            ⚡ Quick Reward & Penalty
+        </h2>
+
+        <div class="grid md:grid-cols-4 gap-4">
+
+            <select id="studentSelect" class="border p-3 rounded">
+            </select>
+
+            <button onclick="reward(20)"
+                class="bg-green-500 text-white rounded p-3">
+                +20 Participation
+            </button>
+
+            <button onclick="reward(50)"
+                class="bg-green-700 text-white rounded p-3">
+                +50 Excellent Work
+            </button>
+
+            <button onclick="penalty(20)"
+                class="bg-red-500 text-white rounded p-3">
+                -20 Penalty
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- LEADERBOARD -->
+<div class="p-6">
+
+    <div class="bg-white rounded-xl shadow">
+
+        <div class="p-4 bg-yellow-500 text-white rounded-t-xl">
+            <h2 class="text-2xl font-bold">
+                🏆 Leaderboard
+            </h2>
+        </div>
+
+        <div class="overflow-auto">
+
+            <table class="w-full">
+
+                <thead class="bg-gray-100">
+                <tr>
+                    <th class="p-3">Student</th>
+                    <th>Dragon</th>
+                    <th>Level</th>
+                    <th>EXP</th>
+                    <th>Attendance</th>
+                    <th>Front Row</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody id="leaderboard">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CLASSROOM LAYOUT -->
+<div class="p-6">
+
+    <div class="bg-white rounded-xl shadow p-6">
+
+        <h2 class="text-2xl font-bold mb-4">
+            🏫 Classroom Layout
+        </h2>
+
+        <p class="mb-4 text-gray-500">
+            Students at the front gain more EXP automatically.
+        </p>
+
+        <div class="bg-green-100 p-4 rounded mb-6 text-center font-bold">
+            FRONT OF CLASS
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+
+            <div id="row1"></div>
+            <div id="row2"></div>
+            <div id="row3"></div>
+
+        </div>
+
+        <div class="bg-slate-200 p-4 rounded mt-6 text-center font-bold">
+            BACK OF CLASS
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DRAGON GALLERY -->
+<div class="p-6">
+
+    <h2 class="text-3xl font-bold mb-4">
+        🐉 Dragon Gallery
+    </h2>
+
+    <div id="gallery"
+         class="grid md:grid-cols-4 gap-4">
+    </div>
+
+</div>
+
+<!-- ATTENDANCE -->
+<div class="p-6">
+
+    <div class="bg-white rounded-xl shadow p-6">
+
+        <h2 class="text-2xl font-bold mb-4">
+            ✅ Attendance
+        </h2>
+
+        <div id="attendanceList">
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let students = [
+
+{
+id:1,
+name:"Emma",
+dragon:"Inferno Drake",
+emoji:"🐉",
+level:14,
+exp:4820,
+attendance:97,
+frontRow:45,
+row:1
+},
+
+{
+id:2,
+name:"Lucas",
+dragon:"Storm Dragon",
+emoji:"🐲",
+level:12,
+exp:3990,
+attendance:95,
+frontRow:38,
+row:1
+},
+
+{
+id:3,
+name:"Sarah",
+dragon:"Forest Wyvern",
+emoji:"🐉",
+level:10,
+exp:3100,
+attendance:99,
+frontRow:33,
+row:2
+},
+
+{
+id:4,
+name:"Amy",
+dragon:"Crystal Drake",
+emoji:"🐲",
+level:8,
+exp:2200,
+attendance:94,
+frontRow:20,
+row:2
+},
+
+{
+id:5,
+name:"Jack",
+dragon:"Shadow Dragon",
+emoji:"🐉",
+level:15,
+exp:5200,
+attendance:100,
+frontRow:60,
+row:1
+},
+
+{
+id:6,
+name:"Tom",
+dragon:"Golden Wyvern",
+emoji:"🐲",
+level:6,
+exp:1200,
+attendance:90,
+frontRow:12,
+row:3
+}
+];
+
+function calculateLevel(exp){
+    return Math.max(1,Math.floor(exp/350)+1);
+}
+
+function render(){
+
+document.getElementById("studentCount").innerText =
+students.length;
+
+document.getElementById("dragonCount").innerText =
+students.length;
+
+document.getElementById("highestExp").innerText =
+Math.max(...students.map(s=>s.exp));
+
+document.getElementById("attendanceAverage").innerText =
+Math.round(
+students.reduce((a,b)=>a+b.attendance,0)
+/ students.length
+) + "%";
+
+const select =
+document.getElementById("studentSelect");
+
+select.innerHTML =
+students.map(s=>
+`<option value="${s.id}">${s.name}</option>`
+).join("");
+
+let leaderboard = document.getElementById("leaderboard");
+
+leaderboard.innerHTML =
+students
+.sort((a,b)=>b.exp-a.exp)
+.map(s=>`
+
+<tr class="border-t">
+
+<td class="p-3">${s.name}</td>
+
+<td>${s.emoji} ${s.dragon}</td>
+
+<td>${s.level}</td>
+
+<td>${s.exp}</td>
+
+<td>${s.attendance}%</td>
+
+<td>${s.frontRow}</td>
+
+<td>
+
+<button onclick="addExp(${s.id},20)"
+class="bg-green-500 text-white px-3 py-1 rounded">
++20
+</button>
+
+<button onclick="removeExp(${s.id},20)"
+class="bg-red-500 text-white px-3 py-1 rounded">
+-20
+</button>
+
+</td>
+
+</tr>
+
+`).join("");
+
+renderGallery();
+renderAttendance();
+renderRows();
+
+}
+
+function renderGallery(){
+
+const gallery =
+document.getElementById("gallery");
+
+gallery.innerHTML =
+students.map(s=>`
+
+<div class="dragon-card bg-white rounded-xl p-5 shadow text-center">
+
+<div class="text-6xl">
+${s.emoji}
+</div>
+
+<h3 class="text-xl font-bold mt-2">
+${s.dragon}
+</h3>
+
+<p>${s.name}</p>
+
+<p>Level ${s.level}</p>
+
+<p>${s.exp} EXP</p>
+
+</div>
+
+`).join("");
+
+}
+
+function renderAttendance(){
+
+document.getElementById("attendanceList").innerHTML =
+students.map(s=>`
+
+<div class="flex justify-between border-b p-2">
+
+<span>${s.name}</span>
+
+<span class="text-green-600">
+Present (${s.attendance}%)
+</span>
+
+</div>
+
+`).join("");
+
+}
+
+function renderRows(){
+
+const r1 = students.filter(s=>s.row===1);
+const r2 = students.filter(s=>s.row===2);
+const r3 = students.filter(s=>s.row===3);
+
+document.getElementById("row1").innerHTML =
+r1.map(studentHTML).join("");
+
+document.getElementById("row2").innerHTML =
+r2.map(studentHTML).join("");
+
+document.getElementById("row3").innerHTML =
+r3.map(studentHTML).join("");
+
+}
+
+function studentHTML(s){
+
+let bonus =
+s.row===1 ? 20 :
+s.row===2 ? 10 :
+5;
+
+return `
+
+<div class="seat bg-purple-100 p-3 rounded mb-3">
+
+<div class="font-bold">
+${s.name}
+</div>
+
+<div>
++${bonus} EXP
+</div>
+
+</div>
+
+`;
+
+}
+
+function addExp(id,amount){
+
+let student =
+students.find(s=>s.id===id);
+
+student.exp += amount;
+student.level = calculateLevel(student.exp);
+
+render();
+
+}
+
+function removeExp(id,amount){
+
+let student =
+students.find(s=>s.id===id);
+
+student.exp =
+Math.max(0,student.exp-amount);
+
+student.level =
+calculateLevel(student.exp);
+
+render();
+
+}
+
+function reward(amount){
+
+let id =
+Number(
+document.getElementById("studentSelect").value
+);
+
+addExp(id,amount);
+
+}
+
+function penalty(amount){
+
+let id =
+Number(
+document.getElementById("studentSelect").value
+);
+
+removeExp(id,amount);
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
