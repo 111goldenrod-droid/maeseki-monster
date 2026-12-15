@@ -2,7 +2,7 @@
 // 記録はこのスマホ（ブラウザ）の中に保存する。席のQRは「このページのURL#row-1〜5」。
 (function () {
   'use strict';
-  const KEY = 'mdg_play_db_v1';
+  const KEY = window.PLAY_DB_KEY || 'mdg_play_db_v1';
   const ROOM = 'YBN2534';
   const ROOM_NAME = 'YBN2534 感性情報とメディアインタラクション演習';
   const HOST_TOKEN = 'play-host-token';
@@ -33,7 +33,8 @@
     publicUrl: window.PLAY_URL,
     openHost: true,
     // デモプレー：1列目＝最終形態（Lv100）、2列目 Lv80、3列目 Lv60、4列目 Lv40、5列目 Lv20 まで一気に育つ
-    demoBoost: { 1: 100, 2: 80, 3: 60, 4: 40, 5: 20 },
+    // QRなし版（--free）は、どの列でも Lv100 まで育つ
+    demoBoost: window.PLAY_BOOST || { 1: 100, 2: 80, 3: 60, 4: 40, 5: 20 },
   });
 
   // クラスと席のQR（いつも同じ：row-1〜row-5）。毎回たしかめて、こわれていたら直す

@@ -10,7 +10,8 @@
     "test": "node --test test/*.test.js",
     "build:demo": "node tools/build_demo.js",
     "build:play": "node tools/build_play.js https://claude.ai/artifact/MRwZEUafipf4w4kasAyN7v",
-    "build:pages": "node tools/build_play.js auto docs/index.html && node tools/build_demo.js docs/demo.html"
+    "build:free": "node tools/build_play.js auto dist/maeseki-free.html --free",
+    "build:pages": "node tools/build_play.js auto docs/index.html && node tools/build_play.js auto docs/free.html --free && node tools/build_demo.js docs/demo.html"
   },
   "engines": {
     "node": ">=18"

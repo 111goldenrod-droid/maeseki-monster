@@ -5,15 +5,20 @@
 // 生徒の画面 public/index.html + app.js がそのまま主役。ゲームの中身 src/api.js はページの中で動き、
 // 記録はそのスマホに保存する。席のQRは「ページのURL#row-1〜#row-5」。
 // 先生の画面（public/host.html）は付属：生徒の画面の「先生の画面へ」から開く。
+//
+//   --free をつけると「QRなし版」：リンクを開いてボタンを押すだけで遊べて、だれでも Lv100 まで育つ（発表・体験用）
+//   node tools/build_play.js auto docs/free.html --free
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
+const FREE = process.argv.includes('--free');
+process.argv = process.argv.filter((a) => a !== '--free');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const arg = process.argv[2] && process.argv[2] !== 'auto' ? process.argv[2] : '';
 const PLAY_URL = arg.replace(/[#?].*$/, '').replace(/\/+$/, '');
 if (PLAY_URL && !/^https:\/\//.test(PLAY_URL)) throw new Error('ページのURL（https://…）か auto を指定してください');
-const out = process.argv[3] || path.join(ROOT, 'dist', 'maeseki-play.html');
+const out = process.argv[3] || path.join(ROOT, 'dist', FREE ? 'maeseki-free.html' : 'maeseki-play.html');
 
 function patch(src, from, to, label) {
   if (!src.includes(from)) throw new Error('置き換え先が見つかりません: ' + label);
@@ -81,11 +86,31 @@ app = patch(app, 'const params = new URLSearchParams(location.search);', 'const 
 app = patch(app, "if (qr || card) history.replaceState(null, '', location.pathname);", 'if (qr || card) window.__playClearHash();', 'clear hash');
 // ページを開いたまま、別の席のQRを読んだとき
 app = patch(app, '\n  boot();\n})();', "\n  boot();\n  window.addEventListener('hashchange', () => {\n    if (window.__playQuery()) boot();\n  });\n})();", 'hashchange');
+if (FREE) {
+  // QRなし版：QRを読むかわりにボタンを押す（1列目の席QRを読んだのと同じ）。記録はQR版とまぜない
+  app = patch(
+    app,
+    "  function openScan(kind) {\n",
+    "  function openScan(kind) {\n    store.sset('mdg_pending_qr', 'row-1');\n    if (state.user) return claimPending();\n    return showPick('row-1');\n",
+    'free scan'
+  );
+  app = app.replace(/'mdg_(?!host_)/g, "'mdg_free_");
+  app = patch(app, '授業で席のQRコードを読み取ろう！', 'ホームの「えさをもらう」を押してね！', 'free inbox empty');
+  app = patch(app, '（カードのQRコードを読めば、またつづきから遊べます）', '（同じ名前を入れれば、またつづきから遊べます）', 'free logout');
+  student = patch(student, '<button class="btn btn-primary" id="scan-card">📷 カメラで席のQRを読む</button>', '<button class="btn btn-primary" id="scan-card">🥚 はじめる</button>', 'free start');
+  student = patch(student, '<p>座った列の<b>机に貼ってある席のQRコード</b>を読みとってね。アプリは入れなくてOK。</p>', '<p><b>QRコードはいりません。</b>ボタンを押して名前を入れるだけで、モンスターが Lv100 まで育ちます。</p>', 'free how');
+  student = patch(student, '<p class="hint">スマホのふつうのカメラで読んでもOK。出てきたリンクをタップすると、ここが開きます。</p>', '<p class="hint">体験版です。記録はこのスマホの中だけに残ります。</p>', 'free hint');
+  student = patch(student, '<button class="btn btn-primary scan-seat" id="scan-seat">📷 席のQRを読む</button>', '<button class="btn btn-primary scan-seat" id="scan-seat">🍖 えさをもらう</button>', 'free feed');
+  student = patch(student, '次からは席のQRを読むだけでOK。', '次からはボタンを押すだけでOK。', 'free pick hint');
+  student = patch(student, '<p class="hint">はじめての人は、席のQRを読んだあとに自分の名前を入れます。スマホが覚えるので、次からは読むだけ。スマホを変えたときも、同じ名前を入れればつづきから遊べます。</p>', '<p class="hint">スマホが名前を覚えるので、次からはひらくだけ。スマホを変えたときも、同じ名前を入れればつづきから遊べます。</p>', 'free hint 2');
+  student = patch(student, '席のQRコードを読み取ったときや、先生からほめられたときに', '「えさをもらう」を押したときや、先生からほめられたときに', 'free inbox sub');
+}
+
 student = patch(
   student,
   '<script src="/rules.js"></script>\n<script src="/vendor/jsQR.js"></script>\n<script src="/scanner.js"></script>\n<script src="/art.js"></script>\n<script src="/app.js"></script>',
   [
-    `<script>window.PLAY_URL = ${JSON.stringify(PLAY_URL)} || (location.origin + location.pathname).split('#')[0].replace('/index.html', '').replace(new RegExp('/+$'), ''); window.DEMO_IMG = ${JSON.stringify(img)}; window.ART_IMG = ${JSON.stringify(artImg)};</script>`,
+    `<script>window.PLAY_URL = ${JSON.stringify(PLAY_URL)} || (location.origin + location.pathname).split('#')[0].replace('/index.html', '').replace(new RegExp('/+$'), ''); window.DEMO_IMG = ${JSON.stringify(img)};${FREE ? " window.PLAY_FREE = true; window.PLAY_DB_KEY = 'mdg_free_db_v1'; window.PLAY_BOOST = { 1: 100, 2: 100, 3: 100, 4: 100, 5: 100 };" : ''} window.ART_IMG = ${JSON.stringify(artImg)};</script>`,
     script('src/rules.js', read('src/rules.js')),
     script('src/api.js', read('src/api.js')),
     script('tools/play/play.js', read('tools/play/play.js')),
