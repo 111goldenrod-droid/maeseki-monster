@@ -104,6 +104,10 @@ if (FREE) {
   student = patch(student, '次からは席のQRを読むだけでOK。', '次からはボタンを押すだけでOK。', 'free pick hint');
   student = patch(student, '<p class="hint">はじめての人は、席のQRを読んだあとに自分の名前を入れます。スマホが覚えるので、次からは読むだけ。スマホを変えたときも、同じ名前を入れればつづきから遊べます。</p>', '<p class="hint">スマホが名前を覚えるので、次からはひらくだけ。スマホを変えたときも、同じ名前を入れればつづきから遊べます。</p>', 'free hint 2');
   student = patch(student, '席のQRコードを読み取ったときや、先生からほめられたときに', '「えさをもらう」を押したときや、先生からほめられたときに', 'free inbox sub');
+  // 言語えらび（日本語 / English）：最初の画面と設定
+  const langPick = '<div class="lang-pick" data-no-tr role="group" aria-label="Language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">English</button></div>';
+  student = patch(student, '<div class="welcome">\n', '<div class="welcome">\n      ' + langPick + '\n', 'free lang welcome');
+  student = patch(student, '<dt>モンスター</dt><dd id="settings-diet"></dd>\n    </dl>', '<dt>モンスター</dt><dd id="settings-diet"></dd>\n      <dt>言語</dt><dd>' + langPick + '</dd>\n    </dl>', 'free lang settings');
 }
 
 student = patch(
@@ -113,6 +117,7 @@ student = patch(
     `<script>window.PLAY_URL = ${JSON.stringify(PLAY_URL)} || (location.origin + location.pathname).split('#')[0].replace('/index.html', '').replace(new RegExp('/+$'), ''); window.DEMO_IMG = ${JSON.stringify(img)};${FREE ? " window.PLAY_FREE = true; window.PLAY_DB_KEY = 'mdg_free_db_v1'; window.PLAY_BOOST = { 1: 100, 2: 100, 3: 100, 4: 100, 5: 100 };" : ''} window.ART_IMG = ${JSON.stringify(artImg)};</script>`,
     script('src/rules.js', read('src/rules.js')),
     script('src/api.js', read('src/api.js')),
+    FREE ? script('tools/play/i18n.js', read('tools/play/i18n.js')) : '',
     script('tools/play/play.js', read('tools/play/play.js')),
     script('tools/play/classmates.js', read('tools/play/classmates.js')),
     script('tools/demo/shim.js', read('tools/demo/shim.js')),

@@ -135,7 +135,7 @@ node tools/build_play.js https://claude.ai/artifact/MRwZEUafipf4w4kasAyN7v
 |---|---|
 | `docs/index.html` | QRだけで遊べる版（生徒の画面＋先生の画面） |
 | `docs/demo.html` | デモ版（先生の画面＋生徒のスマホ。リンクで見せる用） |
-| `docs/free.html` | QRなし版（リンクを開いてボタンを押すだけ。だれでも Lv100 まで育つ。発表・体験用） |
+| `docs/free.html` | QRなし版（リンクを開いてボタンを押すだけ。だれでも Lv100 まで育つ。発表・体験用。最初の画面で日本語／English をえらべる） |
 
 **手順（5分）**
 1. このリポジトリを自分の GitHub に用意する（右上の **Fork**、またはファイル一式を新しいリポジトリに push）。
